@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -44,8 +43,7 @@ fun JAJChessApp() {
             containerColor = Background,
             bottomBar = {
                 NavigationBar(
-                    containerColor = SurfaceDark,
-                    contentColor = White
+                    containerColor = SurfaceDark
                 ) {
                     val tabs = listOf(
                         "⌂" to "Home",
@@ -60,10 +58,7 @@ fun JAJChessApp() {
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
                             icon = {
-                                Text(
-                                    tab.first,
-                                    fontSize = 22.sp
-                                )
+                                Text(tab.first, fontSize = 22.sp)
                             },
                             label = {
                                 Text(tab.second, fontSize = 10.sp)
@@ -83,22 +78,11 @@ fun JAJChessApp() {
 
             when (selectedTab) {
                 0 -> HomeScreen(
-                    modifier = Modifier.padding(padding),
+                    Modifier.padding(padding),
                     onPlay = { selectedTab = 1 }
                 )
 
-                1 -> SimpleSection(
-                    "Choose Your Game",
-                    "Select how you want to play.",
-                    listOf(
-                        "Play vs AI",
-                        "Local Multiplayer",
-                        "Online Multiplayer",
-                        "Chess960",
-                        "Chess Variants"
-                    ),
-                    Modifier.padding(padding)
-                )
+                1 -> PlayScreen(Modifier.padding(padding))
 
                 2 -> SimpleSection(
                     "JAJ Chess Academy",
@@ -138,6 +122,8 @@ fun JAJChessApp() {
     }
 }
 
+// HOME SCREEN
+
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -149,10 +135,8 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
+        Spacer(Modifier.height(22.dp))
 
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -166,14 +150,10 @@ fun HomeScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    "♞",
-                    color = Gold,
-                    fontSize = 29.sp
-                )
+                Text("♞", color = Gold, fontSize = 29.sp)
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -191,16 +171,11 @@ fun HomeScreen(
                 )
             }
 
-            Text(
-                "●",
-                color = Gold,
-                fontSize = 22.sp
-            )
+            Text("●", color = Gold, fontSize = 22.sp)
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(Modifier.height(32.dp))
 
-        // Welcome
         Text(
             "WELCOME BACK",
             color = Blue,
@@ -209,7 +184,7 @@ fun HomeScreen(
             letterSpacing = 2.sp
         )
 
-        Spacer(modifier = Modifier.height(7.dp))
+        Spacer(Modifier.height(7.dp))
 
         Text(
             "Ready to make\nyour next move?",
@@ -219,7 +194,7 @@ fun HomeScreen(
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
             "Your next chess adventure starts here.",
@@ -227,9 +202,8 @@ fun HomeScreen(
             fontSize = 13.sp
         )
 
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(Modifier.height(25.dp))
 
-        // Main Play Card
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -244,13 +218,9 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .padding(22.dp)
             ) {
-                Text(
-                    "♟",
-                    color = Gold,
-                    fontSize = 40.sp
-                )
+                Text("♟", color = Gold, fontSize = 40.sp)
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
 
                 Text(
                     "PLAY CHESS",
@@ -259,7 +229,7 @@ fun HomeScreen(
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(Modifier.height(5.dp))
 
                 Text(
                     "Challenge yourself. Every move matters.",
@@ -267,7 +237,7 @@ fun HomeScreen(
                     fontSize = 12.sp
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
 
                 Button(
                     onClick = onPlay,
@@ -287,59 +257,47 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(Modifier.height(28.dp))
 
         SectionTitle("QUICK ACCESS", "Explore JAJ Chess")
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(Modifier.height(14.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             FeatureCard(
-                "♞",
-                "Play vs AI",
-                "Challenge AI",
-                Modifier.weight(1f),
-                onPlay
+                "♞", "Play vs AI", "Challenge AI",
+                Modifier.weight(1f), onPlay
             )
 
             FeatureCard(
-                "♙",
-                "Local Play",
-                "Play with friends",
-                Modifier.weight(1f),
-                onPlay
+                "♙", "Local Play", "Play with friends",
+                Modifier.weight(1f), onPlay
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             FeatureCard(
-                "♔",
-                "Academy",
-                "Learn chess",
-                Modifier.weight(1f)
-            ) {}
+                "♔", "Academy", "Learn chess",
+                Modifier.weight(1f), {}
+            )
 
             FeatureCard(
-                "✦",
-                "Puzzles",
-                "Train your mind",
-                Modifier.weight(1f)
-            ) {}
+                "✦", "Puzzles", "Train your mind",
+                Modifier.weight(1f), {}
+            )
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(Modifier.height(28.dp))
 
         SectionTitle("YOUR JOURNEY", "Track your progress")
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(Modifier.height(14.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -349,18 +307,12 @@ fun HomeScreen(
             )
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "♟",
-                    color = Gold,
-                    fontSize = 32.sp
-                )
+                Text("♟", color = Gold, fontSize = 32.sp)
 
-                Spacer(modifier = Modifier.width(15.dp))
+                Spacer(Modifier.width(15.dp))
 
                 Column {
                     Text(
@@ -378,7 +330,7 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(Modifier.height(25.dp))
 
         Text(
             "JAJ CHESS  •  YOUR CHESS. YOUR WORLD.",
@@ -388,35 +340,241 @@ fun HomeScreen(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
     }
 }
 
+// PLAY SCREEN
+
 @Composable
-fun SectionTitle(
-    title: String,
-    subtitle: String
-) {
-    Column {
+fun PlayScreen(modifier: Modifier = Modifier) {
+
+    var selectedCategory by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val categories = listOf(
+        Triple("♞", "Play vs AI", "Challenge computer opponents."),
+        Triple("🌐", "Online Multiplayer", "Play against people worldwide."),
+        Triple("♙", "Local Multiplayer", "Play with someone beside you."),
+        Triple("🎲", "Chess960", "Discover Fischer Random Chess."),
+        Triple("♔", "Chess Variants", "Explore different chess rules.")
+    )
+
+    if (selectedCategory != null) {
+        CategoryDetails(
+            category = selectedCategory!!,
+            onBack = { selectedCategory = null },
+            modifier = modifier
+        )
+        return
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+    ) {
+        Spacer(Modifier.height(26.dp))
+
         Text(
-            title,
+            "JAJ CHESS",
+            color = Gold,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            "Choose Your Game",
+            color = White,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(7.dp))
+
+        Text(
+            "Every great chess journey begins with a move.",
+            color = Muted,
+            fontSize = 12.sp
+        )
+
+        Spacer(Modifier.height(27.dp))
+
+        Text(
+            "FEATURED MODES",
+            color = Blue,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.5.sp
+        )
+
+        Spacer(Modifier.height(13.dp))
+
+        FeaturedGameCard(
+            icon = "♞",
+            title = "PLAY VS AI",
+            description = "Challenge intelligent computer opponents.",
+            badge = "OFFLINE READY",
+            onClick = { selectedCategory = "Play vs AI" }
+        )
+
+        Spacer(Modifier.height(13.dp))
+
+        FeaturedGameCard(
+            icon = "🌐",
+            title = "ONLINE MULTIPLAYER",
+            description = "Challenge chess players around the world.",
+            badge = "ONLINE",
+            onClick = { selectedCategory = "Online Multiplayer" }
+        )
+
+        Spacer(Modifier.height(29.dp))
+
+        Text(
+            "MORE WAYS TO PLAY",
             color = Gold,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.5.sp
         )
-        Spacer(modifier = Modifier.height(4.dp))
+
+        Spacer(Modifier.height(13.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            SmallGameCard(
+                "♙",
+                "Local Play",
+                "Two players",
+                Modifier.weight(1f)
+            ) {
+                selectedCategory = "Local Multiplayer"
+            }
+
+            SmallGameCard(
+                "🎲",
+                "Chess960",
+                "Random setup",
+                Modifier.weight(1f)
+            ) {
+                selectedCategory = "Chess960"
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        SmallGameCard(
+            "♔",
+            "Chess Variants",
+            "Discover different ways to play",
+            Modifier.fillMaxWidth()
+        ) {
+            selectedCategory = "Chess Variants"
+        }
+
+        Spacer(Modifier.height(30.dp))
+
         Text(
-            subtitle,
-            color = White,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold
+            "MORE MODES AND EXPERIENCES COMING SOON",
+            color = Muted,
+            fontSize = 9.sp,
+            letterSpacing = 1.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
+
+        Spacer(Modifier.height(25.dp))
     }
 }
 
+// FEATURED GAME CARD
+
 @Composable
-fun FeatureCard(
+fun FeaturedGameCard(
+    icon: String,
+    title: String,
+    description: String,
+    badge: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFF192B40)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(icon, fontSize = 37.sp, color = Gold)
+
+                Spacer(Modifier.weight(1f))
+
+                Text(
+                    badge,
+                    color = Blue,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+            }
+
+            Spacer(Modifier.height(15.dp))
+
+            Text(
+                title,
+                color = White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.8.sp
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                description,
+                color = Muted,
+                fontSize = 12.sp
+            )
+
+            Spacer(Modifier.height(17.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "EXPLORE MODE",
+                    color = Blue,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+
+                Spacer(Modifier.width(8.dp))
+
+                Text("→", color = Blue, fontSize = 18.sp)
+            }
+        }
+    }
+}
+
+// SMALL GAME CARD
+
+@Composable
+fun SmallGameCard(
     icon: String,
     title: String,
     description: String,
@@ -435,37 +593,43 @@ fun FeatureCard(
                 .fillMaxWidth()
                 .padding(15.dp)
         ) {
-            Text(
-                icon,
-                color = Blue,
-                fontSize = 29.sp
-            )
+            Text(icon, color = Gold, fontSize = 29.sp)
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(Modifier.height(11.dp))
 
             Text(
                 title,
                 color = White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(Modifier.height(5.dp))
 
             Text(
                 description,
                 color = Muted,
                 fontSize = 10.sp
             )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                "EXPLORE →",
+                color = Blue,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
 
+// CATEGORY DETAILS
+
 @Composable
-fun SimpleSection(
-    title: String,
-    subtitle: String,
-    items: List<String>,
+fun CategoryDetails(
+    category: String,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -474,56 +638,104 @@ fun SimpleSection(
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(Modifier.height(20.dp))
 
         Text(
-            title,
+            "← BACK",
+            color = Blue,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            modifier = Modifier.clickable { onBack() }
+        )
+
+        Spacer(Modifier.height(35.dp))
+
+        Text(
+            "JAJ CHESS",
+            color = Gold,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            category,
             color = White,
             fontSize = 27.sp,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
-            subtitle,
+            "Configure your chess experience.",
             color = Muted,
             fontSize = 13.sp
         )
 
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(Modifier.height(28.dp))
 
-        items.forEach { item ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = SurfaceDark
-                )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = SurfaceDark
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        item,
-                        color = White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f)
-                    )
+                Text(
+                    "GAME CONFIGURATION",
+                    color = Blue,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
 
-                    Text(
-                        "›",
-                        color = Blue,
-                        fontSize = 25.sp
-                    )
-                }
+                Spacer(Modifier.height(15.dp))
+
+                Text(
+                    "This game mode is being developed.",
+                    color = White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    "Its settings and gameplay will be added in the next development stages.",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
             }
         }
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            "JAJ CHESS  •  YOUR CHESS. YOUR WORLD.",
+            color = Muted,
+            fontSize = 9.sp
+        )
     }
 }
+
+// REUSABLE HOME COMPONENTS
+
+@Composable
+fun SectionTitle(
+    title: String,
+    subtitle: String
+) {
+    Column {
+        Text(
+            title,
+            color = Gold,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.5.sp
+        )
