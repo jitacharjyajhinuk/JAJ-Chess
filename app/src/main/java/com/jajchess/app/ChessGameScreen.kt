@@ -1,0 +1,247 @@
+package com.jajchess.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.github.bhlangonijr.chesslib.Board
+import com.github.bhlangonijr.chesslib.Piece
+import com.github.bhlangonijr.chesslib.Side
+import com.github.bhlangonijr.chesslib.Square
+import com.github.bhlangonijr.chesslib.move.Move
+
+private val ChessBackground = Color(0xFF101318)
+private val ChessCard = Color(0xFF1B2029)
+private val ChessBlue = Color(0xFF168BFF)
+private val ChessGold = Color(0xFFE5BD70)
+private val ChessText = Color(0xFFF4F6FA)
+private val ChessMuted = Color(0xFF9AA4B2)
+private val LightSquare = Color(0xFFE7E3D8)
+private val DarkSquare = Color(0xFF66849A)
+private val SelectedSquare = Color(0xFFDBB85D)
+private val LegalSquare = Color(0xFF69B889)
+
+private data class ChessGameState(
+    val board: Board = Board(),
+    val selected: Square? = null,
+    val legalMoves: List<Move> = emptyList(),
+    val lastMove: Move? = null,
+    val revision: Int = 0
+)
+
+@Composable
+fun ChessGameScreen(onBack: () -> Unit) {
+    var game by remember { mutableStateOf(ChessGameState()) }
+    val board = game.board
+    val legalMoves = board.legalMoves()
+    val isFinished = board.isMated || board.isStaleMate || board.isDraw
+    val status = when {
+        board.isMated -> if (board.sideToMove == Side.WHITE) "Checkmate — Black wins" else "Checkmate — White wins"
+        board.isStaleMate -> "Draw — Stalemate"
+        board.isDraw -> "Draw — game drawn"
+        board.isKingAttacked -> if (board.sideToMove == Side.WHITE) "White is in check" else "Black is in check"
+        board.sideToMove == Side.WHITE -> "White to move"
+        else -> "Black to move"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ChessBackground)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "← BACK",
+                color = ChessBlue,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { onBack() }
+            )
+            Spacer(Modifier.weight(1f))
+            Text("JAJ CHESS", color = ChessGold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Text("LOCAL MULTIPLAYER", color = ChessBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(5.dp))
+        Text("Your Chessboard", color = ChessText, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChessCard),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(13.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(status, color = if (board.isKingAttacked || isFinished) ChessGold else ChessText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(3.dp))
+                Text("White pieces start at the bottom", color = ChessMuted, fontSize = 11.sp)
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(2.dp, ChessGold, RoundedCornerShape(3.dp))
+                .padding(2.dp)
+        ) {
+            for (rank in 7 downTo 0) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    for (file in 0..7) {
+                        val square = Square.squareAt(rank * 8 + file)
+                        val piece = board.getPiece(square)
+                        val isSelected = game.selected == square
+                        val isLegalTarget = game.legalMoves.any { it.to == square }
+                        val isLastMove = game.lastMove?.from == square || game.lastMove?.to == square
+                        val squareColor = when {
+                            isSelected -> SelectedSquare
+                            isLastMove -> if ((rank + file) % 2 == 0) Color(0xFFC5C18B) else Color(0xFF879C75)
+                            (rank + file) % 2 == 0 -> LightSquare
+                            else -> DarkSquare
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .background(squareColor)
+                                .clickable {
+                                    if (isFinished) return@clickable
+                                    val selected = game.selected
+                                    if (selected != null && game.legalMoves.any { it.to == square }) {
+                                        val candidateMoves = game.legalMoves.filter { it.to == square }
+                                        val chosenMove = candidateMoves.firstOrNull {
+                                            it.promotion == if (board.sideToMove == Side.WHITE) Piece.WHITE_QUEEN else Piece.BLACK_QUEEN
+                                        } ?: candidateMoves.first()
+                                        board.doMove(chosenMove)
+                                        game = game.copy(
+                                            board = board,
+                                            selected = null,
+                                            legalMoves = emptyList(),
+                                            lastMove = chosenMove,
+                                            revision = game.revision + 1
+                                        )
+                                    } else if (piece != Piece.NONE && piece.pieceSide == board.sideToMove) {
+                                        val fromMoves = legalMoves.filter { it.from == square }
+                                        game = game.copy(
+                                            selected = if (fromMoves.isEmpty()) null else square,
+                                            legalMoves = fromMoves
+                                        )
+                                    } else {
+                                        game = game.copy(selected = null, legalMoves = emptyList())
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isLegalTarget && piece == Piece.NONE) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(11.dp)
+                                        .background(LegalSquare, RoundedCornerShape(50))
+                                )
+                            }
+                            if (isLegalTarget && piece != Piece.NONE) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(2.dp)
+                                        .border(3.dp, LegalSquare, RoundedCornerShape(50))
+                                )
+                            }
+                            if (piece != Piece.NONE) {
+                                Text(
+                                    piece.fanSymbol,
+                                    color = if (piece.pieceSide == Side.WHITE) Color(0xFFFFFEF8) else Color(0xFF171A20),
+                                    fontSize = 29.sp,
+                                    lineHeight = 32.sp
+                                )
+                            }
+                            if (file == 0) {
+                                Text(
+                                    (rank + 1).toString(),
+                                    modifier = Modifier.align(Alignment.TopStart).padding(2.dp),
+                                    color = if ((rank + file) % 2 == 0) DarkSquare else LightSquare,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (rank == 0) {
+                                Text(
+                                    ('a' + file).toString(),
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp),
+                                    color = if ((rank + file) % 2 == 0) DarkSquare else LightSquare,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { game = ChessGameState() },
+                colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("New Game", color = Color.White)
+            }
+            Button(
+                onClick = {
+                    if (board.backup.isNotEmpty()) {
+                        board.undoMove()
+                        game = game.copy(
+                            board = board,
+                            selected = null,
+                            legalMoves = emptyList(),
+                            lastMove = null,
+                            revision = game.revision + 1
+                        )
+                    }
+                },
+                enabled = board.backup.isNotEmpty(),
+                colors = ButtonDefaults.buttonColors(containerColor = ChessCard),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Undo", color = ChessText)
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "Tap a piece, then tap a highlighted destination. Special moves and promotion are handled by the chess rules library.",
+            color = ChessMuted,
+            fontSize = 11.sp,
+            lineHeight = 16.sp
+        )
+        Spacer(Modifier.height(18.dp))
+    }
+}
