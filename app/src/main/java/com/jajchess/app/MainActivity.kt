@@ -44,7 +44,9 @@ fun JAJChessApp() {
             .background(Background)
     ) {
         Box(modifier = Modifier.weight(1f)) {
-            if (selectedMode.isNotEmpty()) {
+            if (selectedMode == "Local Multiplayer" || selectedMode == "Local Play") {
+                ChessGameScreen(onBack = { selectedMode = "" })
+            } else if (selectedMode.isNotEmpty()) {
                 CategoryDetails(
                     title = selectedMode,
                     onBack = { selectedMode = "" }
