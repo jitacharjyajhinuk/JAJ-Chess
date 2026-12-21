@@ -196,8 +196,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                                     ('a' + file).toString(),
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp),
                                     color = if ((rank + file) % 2 == 0) DarkSquare else LightSquare,
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = 8.sp
                                 )
                             }
                         }
@@ -238,6 +237,43 @@ fun ChessGameScreen(onBack: () -> Unit) {
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Load Stalemate Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("4k2r/8/8/8/8/8/8/R3K3 w - - 100 51")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Fifty-Move Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("4k3/8/8/8/8/8/8/4K3 w - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Insufficient Material Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            val repetitionMoves = listOf(
+                                "Nf3", "Nf6", "Ng1", "Ng8",
+                                "Nf3", "Nf6", "Ng1", "Ng8"
+                            )
+                            repetitionMoves.forEach { testBoard.doMove(it) }
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Threefold Repetition Test", color = Color.White)
                     }
                 }
             }
