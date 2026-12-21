@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -41,6 +42,9 @@ private data class ChessGameState(
     val selected: Square? = null,
     val legalMoves: List<Move> = emptyList(),
     val lastMove: Move? = null,
+    val moveStack: List<Move> = emptyList(),
+    val moveHistory: List<String> = emptyList(),
+    val promotionMoves: List<Move> = emptyList(),
     val revision: Int = 0
 )
 
@@ -58,6 +62,46 @@ fun ChessGameScreen(onBack: () -> Unit) {
         board.isKingAttacked -> if (board.sideToMove == Side.WHITE) "White is in check" else "Black is in check"
         board.sideToMove == Side.WHITE -> "White to move"
         else -> "Black to move"
+    }
+
+    if (game.promotionMoves.isNotEmpty()) {
+        val side = if (board.sideToMove == Side.WHITE) "White" else "Black"
+        AlertDialog(
+            onDismissRequest = { game = game.copy(promotionMoves = emptyList()) },
+            containerColor = ChessCard,
+            title = { Text("Choose promotion", color = ChessGold) },
+            text = { Text("Select the piece for your pawn.", color = ChessText) },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    game.promotionMoves.forEach { move ->
+                        val label = when (move.promotion) {
+                            Piece.WHITE_QUEEN, Piece.BLACK_QUEEN -> "Queen"
+                            Piece.WHITE_ROOK, Piece.BLACK_ROOK -> "Rook"
+                            Piece.WHITE_BISHOP, Piece.BLACK_BISHOP -> "Bishop"
+                            Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT -> "Knight"
+                            else -> "Piece"
+                        }
+                        Button(
+                            onClick = {
+                                board.doMove(move)
+                                game = game.copy(
+                                    board = board,
+                                    lastMove = move,
+                                    moveStack = game.moveStack + move,
+                                    moveHistory = game.moveHistory + "${move.from}–${move.to}=$label",
+                                    promotionMoves = emptyList(),
+                                    revision = game.revision + 1
+                                )
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Text(label, color = Color.White, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        )
     }
 
     Column(
@@ -136,17 +180,26 @@ fun ChessGameScreen(onBack: () -> Unit) {
                                     val selected = game.selected
                                     if (selected != null && game.legalMoves.any { it.to == square }) {
                                         val candidateMoves = game.legalMoves.filter { it.to == square }
-                                        val chosenMove = candidateMoves.firstOrNull {
-                                            it.promotion == if (board.sideToMove == Side.WHITE) Piece.WHITE_QUEEN else Piece.BLACK_QUEEN
-                                        } ?: candidateMoves.first()
-                                        board.doMove(chosenMove)
-                                        game = game.copy(
-                                            board = board,
-                                            selected = null,
-                                            legalMoves = emptyList(),
-                                            lastMove = chosenMove,
-                                            revision = game.revision + 1
-                                        )
+                                        val promotionChoices = candidateMoves.filter { it.promotion != Piece.NONE }
+                                        if (promotionChoices.isNotEmpty()) {
+                                            game = game.copy(
+                                                selected = null,
+                                                legalMoves = emptyList(),
+                                                promotionMoves = promotionChoices
+                                            )
+                                        } else {
+                                            val chosenMove = candidateMoves.first()
+                                            board.doMove(chosenMove)
+                                            game = game.copy(
+                                                board = board,
+                                                selected = null,
+                                                legalMoves = emptyList(),
+                                                lastMove = chosenMove,
+                                                moveStack = game.moveStack + chosenMove,
+                                                moveHistory = game.moveHistory + "${chosenMove.from}–${chosenMove.to}",
+                                                revision = game.revision + 1
+                                            )
+                                        }
                                     } else if (piece != Piece.NONE && piece.pieceSide == board.sideToMove) {
                                         val fromMoves = legalMoves.filter { it.from == square }
                                         game = game.copy(
@@ -203,6 +256,27 @@ fun ChessGameScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        }
+
+        if (game.moveHistory.isNotEmpty()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ChessCard),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("MOVE HISTORY", color = ChessGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Spacer(Modifier.height(6.dp))
+                    game.moveHistory.chunked(2).forEachIndexed { index, pair ->
+                        Text(
+                            "${index + 1}. " + pair.joinToString("    "),
+                            color = ChessText,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
         }
 
         Spacer(Modifier.height(14.dp))
@@ -292,11 +366,15 @@ fun ChessGameScreen(onBack: () -> Unit) {
                 onClick = {
                     if (board.backup.isNotEmpty()) {
                         board.undoMove()
+                        val remainingStack = game.moveStack.dropLast(1)
                         game = game.copy(
                             board = board,
                             selected = null,
                             legalMoves = emptyList(),
-                            lastMove = null,
+                            lastMove = remainingStack.lastOrNull(),
+                            moveStack = remainingStack,
+                            moveHistory = game.moveHistory.dropLast(1),
+                            promotionMoves = emptyList(),
                             revision = game.revision + 1
                         )
                     }
