@@ -47,6 +47,7 @@ private data class ChessGameState(
 @Composable
 fun ChessGameScreen(onBack: () -> Unit) {
     var game by remember { mutableStateOf(ChessGameState()) }
+    var showTestPositions by remember { mutableStateOf(false) }
     val board = game.board
     val legalMoves = board.legalMoves()
     val isFinished = board.isMated || board.isStaleMate || board.isDraw
@@ -206,6 +207,43 @@ fun ChessGameScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(14.dp))
+        Button(
+            onClick = { showTestPositions = !showTestPositions },
+            colors = ButtonDefaults.buttonColors(containerColor = ChessCard),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(if (showTestPositions) "Hide Test Positions" else "Developer Test Positions", color = ChessGold)
+        }
+        if (showTestPositions) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ChessCard),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("Temporary rule-testing tools", color = ChessGold, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Load a prepared position to check game-ending rules.", color = ChessMuted, fontSize = 11.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("7k/5K2/6Q1/8/8/8/8/8 b - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Stalemate Test", color = Color.White)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = { game = ChessGameState() },
