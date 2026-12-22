@@ -481,6 +481,50 @@ fun ChessGameScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             val testBoard = Board()
+                            testBoard.loadFromFen("4k3/8/8/8/8/8/8/1N2K1N1 w - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Two Knights vs King Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("5b1k/8/8/8/8/8/8/2B1K3 w - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Same-Colour Bishops Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("7k/5b2/8/8/8/8/8/2B1K3 w - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Opposite-Colour Bishops Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("4k1n1/8/8/8/8/8/8/2B1K3 w - - 0 1")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Bishop vs Knight Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
                             val repetitionMoves = listOf(
                                 "Nf3", "Nf6", "Ng1", "Ng8",
                                 "Nf3", "Nf6", "Ng1", "Ng8"
