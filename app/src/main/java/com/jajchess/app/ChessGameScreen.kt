@@ -467,6 +467,17 @@ fun ChessGameScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             val testBoard = Board()
+                            testBoard.loadFromFen("4k2r/8/8/8/8/8/8/R3K3 w - - 99 51")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Intended 50-Move Claim Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
                             testBoard.loadFromFen("4k2r/8/8/8/8/8/8/R3K3 w - - 150 76")
                             game = ChessGameState(board = testBoard)
                         },
