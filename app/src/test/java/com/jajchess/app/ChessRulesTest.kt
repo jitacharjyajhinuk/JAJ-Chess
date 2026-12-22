@@ -196,4 +196,45 @@ class ChessRulesTest {
         }
         assertFalse(illegalEnPassant)
     }
+
+    @Test
+    fun undoCastlingRestoresKingRookAndCastlingRights() {
+        val position = board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+
+        assertTrue(position.doMove("O-O"))
+        position.undoMove()
+
+        assertEquals(Piece.WHITE_KING, position.getPiece(Square.E1))
+        assertEquals(Piece.WHITE_ROOK, position.getPiece(Square.H1))
+        assertEquals(Piece.NONE, position.getPiece(Square.F1))
+        assertEquals(Piece.NONE, position.getPiece(Square.G1))
+        assertTrue(position.legalMoves().any { it.from == Square.E1 && it.to == Square.G1 })
+    }
+
+    @Test
+    fun undoEnPassantRestoresBothPawns() {
+        val position = board("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1")
+
+        assertTrue(position.doMove("exd6"))
+        position.undoMove()
+
+        assertEquals(Piece.WHITE_PAWN, position.getPiece(Square.E5))
+        assertEquals(Piece.BLACK_PAWN, position.getPiece(Square.D5))
+        assertEquals(Piece.NONE, position.getPiece(Square.D6))
+    }
+
+    @Test
+    fun undoPromotionRestoresOriginalPawn() {
+        val position = board("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")
+        val promotion = position.legalMoves().first {
+            it.from == Square.A7 && it.to == Square.A8 && it.promotion == Piece.WHITE_KNIGHT
+        }
+
+        assertTrue(position.doMove(promotion))
+        assertEquals(Piece.WHITE_KNIGHT, position.getPiece(Square.A8))
+        position.undoMove()
+
+        assertEquals(Piece.WHITE_PAWN, position.getPiece(Square.A7))
+        assertEquals(Piece.NONE, position.getPiece(Square.A8))
+    }
 }
