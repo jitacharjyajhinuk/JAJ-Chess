@@ -1,4 +1,5 @@
 name: Build JAJ Chess APK
+# The workflow runs the unit test suite before packaging the APK.
 
 on:
   push:
