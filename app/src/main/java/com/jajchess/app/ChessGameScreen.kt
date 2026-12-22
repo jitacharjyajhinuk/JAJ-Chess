@@ -51,10 +51,8 @@ private fun isDeadPosition(board: Board): Boolean {
     if (totalOtherPieces == 0) return true
     if (totalOtherPieces == 1) return totalMinorPieces == 1
 
-    // Two knights against a bare king cannot produce checkmate.
-    if (totalOtherPieces == 2 &&
-        ((whiteKnights == 2 && blackOther == 0) || (blackKnights == 2 && whiteOther == 0))
-    ) return true
+    // Two knights versus a bare king is NOT automatically dead under FIDE:
+    // a checkmate position is possible if the defending king cooperates.
 
     // Bishops only, with every bishop confined to the same square colour.
     if (totalOtherPieces == 2 && whiteBishops + blackBishops == 2) {
@@ -487,7 +485,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                         colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Load Two Knights vs King Test", color = Color.White)
+                        Text("Load Two Knights vs King (Not Dead) Test", color = Color.White)
                     }
                     Button(
                         onClick = {
