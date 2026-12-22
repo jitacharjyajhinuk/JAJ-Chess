@@ -1,6 +1,8 @@
 package com.jajchess.app
 
 import com.github.bhlangonijr.chesslib.Board
+import com.github.bhlangonijr.chesslib.Piece
+import com.github.bhlangonijr.chesslib.Square
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,3 +70,58 @@ class ChessRulesTest {
         assertTrue(position.halfMoveCounter >= 150)
     }
 }
+
+    @Test
+    fun standardStartingPositionHasTwentyLegalMoves() {
+        assertTrue(Board().legalMoves().size == 20)
+    }
+
+    @Test
+    fun kingsideCastlingMovesBothKingAndRook() {
+        val position = board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+
+        assertTrue(position.doMove("O-O"))
+        assertTrue(position.getPiece(Square.G1) == Piece.WHITE_KING)
+        assertTrue(position.getPiece(Square.F1) == Piece.WHITE_ROOK)
+        assertTrue(position.getPiece(Square.E1) == Piece.NONE)
+        assertTrue(position.getPiece(Square.H1) == Piece.NONE)
+    }
+
+    @Test
+    fun enPassantCapturesThePassedPawn() {
+        val position = board("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1")
+
+        assertTrue(position.doMove("exd6"))
+        assertTrue(position.getPiece(Square.D6) == Piece.WHITE_PAWN)
+        assertTrue(position.getPiece(Square.D5) == Piece.NONE)
+        assertTrue(position.getPiece(Square.E5) == Piece.NONE)
+    }
+
+    @Test
+    fun pawnPromotionOffersAllFourPieceChoices() {
+        val position = board("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")
+        val promotionMoves = position.legalMoves().filter {
+            it.from == Square.A7 && it.to == Square.A8 && it.promotion != Piece.NONE
+        }
+
+        assertTrue(promotionMoves.size == 4)
+    }
+
+    @Test
+    fun foolsMateIsRecognisedAsCheckmate() {
+        val position = Board()
+        listOf("f3", "e5", "g4", "Qh4").forEach {
+            assertTrue(position.doMove(it))
+        }
+
+        assertTrue(position.isMated)
+    }
+
+    @Test
+    fun stalemateFenIsRecognised() {
+        val position = board("7k/5K2/6Q1/8/8/8/8/8 b - - 0 1")
+
+        assertTrue(position.isStaleMate)
+        assertTrue(position.legalMoves().isEmpty())
+    }
+
