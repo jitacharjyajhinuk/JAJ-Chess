@@ -123,4 +123,33 @@ class ChessRulesTest {
         assertTrue(position.isStaleMate)
         assertTrue(position.legalMoves().isEmpty())
     }
+
+    @Test
+    fun queensideCastlingMovesBothKingAndRook() {
+        val position = board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+        assertTrue(position.doMove("O-O-O"))
+        assertTrue(position.getPiece(Square.C1) == Piece.WHITE_KING)
+        assertTrue(position.getPiece(Square.D1) == Piece.WHITE_ROOK)
+        assertTrue(position.getPiece(Square.E1) == Piece.NONE)
+        assertTrue(position.getPiece(Square.A1) == Piece.NONE)
+    }
+
+    @Test
+    fun blackKingsideCastlingMovesBothKingAndRook() {
+        val position = board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1")
+        assertTrue(position.doMove("O-O"))
+        assertTrue(position.getPiece(Square.G8) == Piece.BLACK_KING)
+        assertTrue(position.getPiece(Square.F8) == Piece.BLACK_ROOK)
+        assertTrue(position.getPiece(Square.E8) == Piece.NONE)
+        assertTrue(position.getPiece(Square.H8) == Piece.NONE)
+    }
+
+    @Test
+    fun pawnCapturePromotionOffersAllFourPieceChoices() {
+        val position = board("1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1")
+        val promotionMoves = position.legalMoves().filter {
+            it.from == Square.A7 && it.to == Square.B8 && it.promotion != Piece.NONE
+        }
+        assertTrue(promotionMoves.size == 4)
+    }
 }
