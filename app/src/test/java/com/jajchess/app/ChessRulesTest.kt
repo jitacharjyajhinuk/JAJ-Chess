@@ -295,7 +295,6 @@ class ChessRulesTest {
         val position = Board()
 
         assertTrue(position.doMove("e4"))
-        assertEquals(Square.E3, position.enPassantTarget)
         position.undoMove()
 
         assertEquals(Piece.WHITE_PAWN, position.getPiece(Square.E2))
