@@ -330,12 +330,19 @@ fun ChessGameScreen(onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text("MOVE HISTORY", color = ChessGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
-                    game.moveHistory.chunked(2).forEachIndexed { index, pair ->
-                        Text(
-                            "${index + 1}. " + pair.joinToString("    "),
-                            color = ChessText,
-                            fontSize = 12.sp
-                        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 140.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        game.moveHistory.chunked(2).forEachIndexed { index, pair ->
+                            Text(
+                                "${index + 1}. " + pair.joinToString("    "),
+                                color = ChessText,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             }
