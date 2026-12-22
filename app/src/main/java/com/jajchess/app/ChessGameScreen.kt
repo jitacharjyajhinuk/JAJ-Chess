@@ -400,7 +400,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                             board.isMated -> if (board.sideToMove == Side.WHITE) "Black wins!" else "White wins!"
                             game.drawClaimed -> "Draw claimed."
                             board.isStaleMate -> "Draw by stalemate."
-                            board.isInsufficientMaterial -> "Draw by insufficient material."
+                            isDeadPosition(board) -> "Draw by insufficient material."
                             board.isRepetition(5) -> "Draw by fivefold repetition."
                             board.halfMoveCounter >= 150 -> "Draw by the 75-move rule."
                             else -> "The game is drawn."
