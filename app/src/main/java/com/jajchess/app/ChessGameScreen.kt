@@ -90,7 +90,10 @@ fun ChessGameScreen(onBack: () -> Unit) {
             title = { Text("Claim draw by intended move", color = ChessGold) },
             text = { Text("Choose the legal move you declare. The move will not be played.", color = ChessText) },
             confirmButton = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()).heightIn(max = 300.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     claimByIntendedMoves.forEach { move ->
                         val promotion = when (move.promotion) {
                             Piece.WHITE_QUEEN, Piece.BLACK_QUEEN -> " = Queen"
