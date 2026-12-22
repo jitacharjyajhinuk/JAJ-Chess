@@ -44,5 +44,7 @@ dependencies {
     // Chess rules, legal move generation, FEN and PGN support.
     implementation("io.github.cvb941:kchesslib:1.0.5")
 
+    testImplementation("junit:junit:4.13.2")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

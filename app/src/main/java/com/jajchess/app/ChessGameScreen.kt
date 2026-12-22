@@ -37,33 +37,6 @@ private val DarkSquare = Color(0xFF66849A)
 private val SelectedSquare = Color(0xFFDBB85D)
 private val LegalSquare = Color(0xFF69B889)
 
-private fun isDeadPosition(board: Board): Boolean {
-    val whiteBishops = board.getBitboard(Piece.WHITE_BISHOP).countOneBits()
-    val blackBishops = board.getBitboard(Piece.BLACK_BISHOP).countOneBits()
-    val whiteKnights = board.getBitboard(Piece.WHITE_KNIGHT).countOneBits()
-    val blackKnights = board.getBitboard(Piece.BLACK_KNIGHT).countOneBits()
-    val whiteOther = board.getBitboard(Side.WHITE).countOneBits() - 1
-    val blackOther = board.getBitboard(Side.BLACK).countOneBits() - 1
-    val totalMinorPieces = whiteBishops + blackBishops + whiteKnights + blackKnights
-    val totalOtherPieces = whiteOther + blackOther
-
-    // No non-king pieces, or exactly one bishop/knight in total.
-    if (totalOtherPieces == 0) return true
-    if (totalOtherPieces == 1) return totalMinorPieces == 1
-
-    // Two knights versus a bare king is NOT automatically dead under FIDE:
-    // a checkmate position is possible if the defending king cooperates.
-
-    // Bishops only, with every bishop confined to the same square colour.
-    if (totalOtherPieces == 2 && whiteBishops + blackBishops == 2) {
-        val bishopSquares = (0..63).map { Square.squareAt(it) }.filter {
-            board.getPiece(it) == Piece.WHITE_BISHOP || board.getPiece(it) == Piece.BLACK_BISHOP
-        }
-        return bishopSquares.all { it.isLightSquare } || bishopSquares.all { !it.isLightSquare }
-    }
-    return false
-}
-
 private data class ChessGameState(
     val board: Board = Board(),
     val selected: Square? = null,
