@@ -398,7 +398,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
             }
             Button(
                 onClick = {
-                    if (board.backup.isNotEmpty()) {
+                    if (game.moveStack.isNotEmpty() && board.backup.isNotEmpty()) {
                         board.undoMove()
                         val remainingStack = game.moveStack.dropLast(1)
                         game = game.copy(
@@ -413,7 +413,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                         )
                     }
                 },
-                enabled = board.backup.isNotEmpty(),
+                enabled = game.moveStack.isNotEmpty() && board.backup.isNotEmpty(),
                 colors = ButtonDefaults.buttonColors(containerColor = ChessCard),
                 shape = RoundedCornerShape(12.dp)
             ) {
