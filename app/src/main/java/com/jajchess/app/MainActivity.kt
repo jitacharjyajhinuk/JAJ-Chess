@@ -81,13 +81,15 @@ fun JAJChessApp() {
             }
         }
 
-        BottomNavigation(
-            selectedTab = selectedTab,
-            onSelect = {
-                selectedTab = it
-                selectedMode = ""
-            }
-        )
+        if (selectedMode != "Local Multiplayer" && selectedMode != "Local Play") {
+            BottomNavigation(
+                selectedTab = selectedTab,
+                onSelect = {
+                    selectedTab = it
+                    selectedMode = ""
+                }
+            )
+        }
     }
 }
 @Composable
