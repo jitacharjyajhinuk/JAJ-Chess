@@ -197,7 +197,7 @@ fun HomeScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FeatureCard(
-                "♞", "Play vs AI", "Challenge AI",
+                "♞", "Play vs AI", "Coming soon",
                 Modifier.weight(1f)
             ) {
                 onFeature("Play vs AI")
@@ -298,8 +298,8 @@ fun PlayScreen(
         FeaturedGameCard(
             icon = "🤖",
             title = "PLAY VS AI",
-            description = "Challenge intelligent opponents.",
-            badge = "OFFLINE READY"
+            description = "Offline chess engine opponent — planned.",
+            badge = "COMING SOON"
         ) {
             onSelectMode("Play vs AI")
         }
