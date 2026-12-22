@@ -69,7 +69,6 @@ class ChessRulesTest {
         assertTrue(position.isMated)
         assertTrue(position.halfMoveCounter >= 150)
     }
-}
 
     @Test
     fun standardStartingPositionHasTwentyLegalMoves() {
@@ -124,4 +123,4 @@ class ChessRulesTest {
         assertTrue(position.isStaleMate)
         assertTrue(position.legalMoves().isEmpty())
     }
-
+}
