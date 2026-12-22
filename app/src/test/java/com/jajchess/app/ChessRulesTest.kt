@@ -272,4 +272,36 @@ class ChessRulesTest {
         assertEquals(Piece.NONE, position.getPiece(Square.H4))
         assertTrue(position.legalMoves().isNotEmpty())
     }
+
+    @Test
+    fun undoBlackPromotionRestoresOriginalPawn() {
+        val position = board("4k3/8/8/8/8/8/p7/4K3 b - - 0 1")
+        val promotion = position.legalMoves().first {
+            it.from == Square.A2 && it.to == Square.A1 && it.promotion == Piece.BLACK_KNIGHT
+        }
+
+        assertTrue(position.doMove(promotion))
+        assertEquals(Piece.BLACK_KNIGHT, position.getPiece(Square.A1))
+        position.undoMove()
+
+        assertEquals(Piece.BLACK_PAWN, position.getPiece(Square.A2))
+        assertEquals(Piece.NONE, position.getPiece(Square.A1))
+        assertEquals(Side.BLACK, position.sideToMove)
+    }
+
+    @Test
+    fun undoDoublePawnMoveRestoresEnPassantOpportunityAndTurn() {
+        val position = Board()
+
+        assertTrue(position.doMove("e4"))
+        assertEquals(Square.E3, position.enPassantTarget)
+        position.undoMove()
+
+        assertEquals(Piece.WHITE_PAWN, position.getPiece(Square.E2))
+        assertEquals(Piece.NONE, position.getPiece(Square.E4))
+        assertEquals(Side.WHITE, position.sideToMove)
+        assertTrue(position.legalMoves().any {
+            it.from == Square.E2 && it.to == Square.E4
+        })
+    }
 }
