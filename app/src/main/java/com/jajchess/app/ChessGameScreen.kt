@@ -37,6 +37,35 @@ private val DarkSquare = Color(0xFF66849A)
 private val SelectedSquare = Color(0xFFDBB85D)
 private val LegalSquare = Color(0xFF69B889)
 
+private fun isDeadPosition(board: Board): Boolean {
+    val whiteBishops = board.getBitboard(Piece.WHITE_BISHOP).countOneBits()
+    val blackBishops = board.getBitboard(Piece.BLACK_BISHOP).countOneBits()
+    val whiteKnights = board.getBitboard(Piece.WHITE_KNIGHT).countOneBits()
+    val blackKnights = board.getBitboard(Piece.BLACK_KNIGHT).countOneBits()
+    val whiteOther = board.getBitboard(Side.WHITE).countOneBits() - 1
+    val blackOther = board.getBitboard(Side.BLACK).countOneBits() - 1
+    val totalMinorPieces = whiteBishops + blackBishops + whiteKnights + blackKnights
+    val totalOtherPieces = whiteOther + blackOther
+
+    // No non-king pieces, or exactly one bishop/knight in total.
+    if (totalOtherPieces == 0) return true
+    if (totalOtherPieces == 1) return totalMinorPieces == 1
+
+    // Two knights against a bare king cannot produce checkmate.
+    if (totalOtherPieces == 2 &&
+        ((whiteKnights == 2 && blackOther == 0) || (blackKnights == 2 && whiteOther == 0))
+    ) return true
+
+    // Bishops only, with every bishop confined to the same square colour.
+    if (totalOtherPieces == 2 && whiteBishops + blackBishops == 2) {
+        val bishopSquares = (0..63).map { Square.squareAt(it) }.filter {
+            board.getPiece(it) == Piece.WHITE_BISHOP || board.getPiece(it) == Piece.BLACK_BISHOP
+        }
+        return bishopSquares.all { it.isLightSquare } || bishopSquares.all { !it.isLightSquare }
+    }
+    return false
+}
+
 private data class ChessGameState(
     val board: Board = Board(),
     val selected: Square? = null,
@@ -57,7 +86,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
     val board = game.board
     val legalMoves = board.legalMoves()
     // FIDE claimable draws must not end the game automatically.
-    val isAutomaticDraw = board.isStaleMate || board.isInsufficientMaterial ||
+    val isAutomaticDraw = board.isStaleMate || isDeadPosition(board) ||
         board.isRepetition(5) || board.halfMoveCounter >= 150
     val isFinished = board.isMated || isAutomaticDraw || game.drawClaimed
     val canClaimDraw = !isFinished && (board.isRepetition(3) || board.halfMoveCounter >= 100)
@@ -66,7 +95,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
     val claimByIntendedMoves = if (isFinished) emptyList() else legalMoves.filter { move ->
         val candidateBoard = board.clone()
         candidateBoard.doMove(move) && !candidateBoard.isMated &&
-            !candidateBoard.isStaleMate && !candidateBoard.isInsufficientMaterial &&
+            !candidateBoard.isStaleMate && !isDeadPosition(candidateBoard) &&
             !candidateBoard.isRepetition(5) &&
             candidateBoard.halfMoveCounter < 150 &&
             (candidateBoard.isRepetition(3) || candidateBoard.halfMoveCounter >= 100)
@@ -75,7 +104,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
         board.isMated -> if (board.sideToMove == Side.WHITE) "Checkmate — Black wins" else "Checkmate — White wins"
         game.drawClaimed -> "Draw — claimed by player"
         board.isStaleMate -> "Draw — Stalemate"
-        board.isInsufficientMaterial -> "Draw — insufficient material"
+        isDeadPosition(board) -> "Draw — insufficient material"
         board.isRepetition(5) -> "Draw — fivefold repetition"
         board.halfMoveCounter >= 150 -> "Draw — 75-move rule"
         canClaimDraw -> "Draw may be claimed"
