@@ -152,4 +152,25 @@ class ChessRulesTest {
         }
         assertTrue(promotionMoves.size == 4)
     }
+
+    @Test
+    fun blackQueensideCastlingMovesBothKingAndRook() {
+        val board = Board()
+        board.loadFromFen("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1")
+
+        assertTrue(board.doMove("O-O-O"))
+        assertEquals(Piece.BLACK_KING, board.getPiece(Square.C8))
+        assertEquals(Piece.BLACK_ROOK, board.getPiece(Square.D8))
+        assertEquals(Piece.NONE, board.getPiece(Square.E8))
+        assertEquals(Piece.NONE, board.getPiece(Square.A8))
+    }
+
+    @Test
+    fun pawnMoveResetsFiftyMoveCounter() {
+        val board = Board()
+        board.loadFromFen("4k3/8/8/8/8/8/P7/4K3 w - - 99 50")
+
+        assertTrue(board.doMove("a3"))
+        assertEquals(0, board.halfMoveCounter)
+    }
 }
