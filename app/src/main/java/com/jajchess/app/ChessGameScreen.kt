@@ -65,7 +65,6 @@ fun ChessGameScreen(onBack: () -> Unit) {
     }
 
     if (game.promotionMoves.isNotEmpty()) {
-        val side = if (board.sideToMove == Side.WHITE) "White" else "Black"
         AlertDialog(
             onDismissRequest = { game = game.copy(promotionMoves = emptyList()) },
             containerColor = ChessCard,
@@ -277,6 +276,41 @@ fun ChessGameScreen(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(10.dp))
+        }
+
+        if (isFinished) {
+            Spacer(Modifier.height(12.dp))
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ChessCard),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("GAME OVER", color = ChessGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        when {
+                            board.isMated -> if (board.sideToMove == Side.WHITE) "Black wins!" else "White wins!"
+                            board.isStaleMate -> "The game is a draw."
+                            else -> "The game is drawn."
+                        },
+                        color = ChessText,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = { game = ChessGameState() },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Play Again", color = Color.White)
+                    }
+                }
+            }
         }
 
         Spacer(Modifier.height(14.dp))
