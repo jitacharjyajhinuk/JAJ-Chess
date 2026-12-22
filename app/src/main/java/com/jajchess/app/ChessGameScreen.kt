@@ -66,7 +66,8 @@ fun ChessGameScreen(onBack: () -> Unit) {
     val claimByIntendedMoves = if (isFinished) emptyList() else legalMoves.filter { move ->
         val candidateBoard = board.clone()
         candidateBoard.doMove(move) && !candidateBoard.isMated &&
-            !candidateBoard.isStaleMate && !candidateBoard.isRepetition(5) &&
+            !candidateBoard.isStaleMate && !candidateBoard.isInsufficientMaterial &&
+            !candidateBoard.isRepetition(5) &&
             candidateBoard.halfMoveCounter < 150 &&
             (candidateBoard.isRepetition(3) || candidateBoard.halfMoveCounter >= 100)
     }
@@ -435,7 +436,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                         colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("Load Fifty-Move Test", color = Color.White)
+                        Text("Load 50-Move Claim Test", color = Color.White)
                     }
                     Button(
                         onClick = {
@@ -462,6 +463,45 @@ fun ChessGameScreen(onBack: () -> Unit) {
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Load Threefold Repetition Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("4k2r/8/8/8/8/8/8/R3K3 w - - 150 76")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load 75-Move Automatic Draw Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            testBoard.loadFromFen("7k/6Q1/6K1/8/8/8/8/8 b - - 150 76")
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Checkmate-at-75-Move Test", color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            val testBoard = Board()
+                            val repetitionMoves = listOf(
+                                "Nf3", "Nf6", "Ng1", "Ng8",
+                                "Nf3", "Nf6", "Ng1", "Ng8",
+                                "Nf3", "Nf6", "Ng1", "Ng8",
+                                "Nf3", "Nf6", "Ng1", "Ng8"
+                            )
+                            repetitionMoves.forEach { testBoard.doMove(it) }
+                            game = ChessGameState(board = testBoard)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Load Fivefold Repetition Test", color = Color.White)
                     }
                 }
             }
