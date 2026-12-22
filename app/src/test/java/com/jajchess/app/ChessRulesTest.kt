@@ -237,4 +237,39 @@ class ChessRulesTest {
         assertEquals(Piece.WHITE_PAWN, position.getPiece(Square.A7))
         assertEquals(Piece.NONE, position.getPiece(Square.A8))
     }
+
+    @Test
+    fun undoCaptureRestoresCapturedPieceAndHalfMoveCounter() {
+        val position = board("4k3/8/8/8/8/8/r7/R3K3 w - - 37 20")
+        val capture = position.legalMoves().first {
+            it.from == Square.A1 && it.to == Square.A2
+        }
+
+        assertTrue(position.doMove(capture))
+        assertEquals(Piece.WHITE_ROOK, position.getPiece(Square.A2))
+        assertEquals(Piece.NONE, position.getPiece(Square.A1))
+        assertEquals(0, position.halfMoveCounter)
+
+        position.undoMove()
+
+        assertEquals(Piece.WHITE_ROOK, position.getPiece(Square.A1))
+        assertEquals(Piece.BLACK_ROOK, position.getPiece(Square.A2))
+        assertEquals(37, position.halfMoveCounter)
+    }
+
+    @Test
+    fun undoCheckmateRestoresPlayablePosition() {
+        val position = Board()
+        listOf("f3", "e5", "g4", "Qh4").forEach {
+            assertTrue(position.doMove(it))
+        }
+        assertTrue(position.isMated)
+
+        position.undoMove()
+
+        assertFalse(position.isMated)
+        assertEquals(Piece.BLACK_QUEEN, position.getPiece(Square.D8))
+        assertEquals(Piece.NONE, position.getPiece(Square.H4))
+        assertTrue(position.legalMoves().isNotEmpty())
+    }
 }
