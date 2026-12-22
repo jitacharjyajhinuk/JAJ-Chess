@@ -53,6 +53,7 @@ private data class ChessGameState(
 fun ChessGameScreen(onBack: () -> Unit) {
     var game by remember { mutableStateOf(ChessGameState()) }
     var showTestPositions by remember { mutableStateOf(false) }
+    var showDrawClaimMoves by remember { mutableStateOf(false) }
     val board = game.board
     val legalMoves = board.legalMoves()
     // FIDE claimable draws must not end the game automatically.
@@ -60,6 +61,15 @@ fun ChessGameScreen(onBack: () -> Unit) {
         board.isRepetition(5) || board.halfMoveCounter >= 150
     val isFinished = board.isMated || isAutomaticDraw || game.drawClaimed
     val canClaimDraw = !isFinished && (board.isRepetition(3) || board.halfMoveCounter >= 100)
+    // FIDE also allows a claim before a legal move that would create the third
+    // repetition or complete 50 moves without a pawn move or capture.
+    val claimByIntendedMoves = if (isFinished) emptyList() else legalMoves.filter { move ->
+        val candidateBoard = board.clone()
+        candidateBoard.doMove(move) && !candidateBoard.isMated &&
+            !candidateBoard.isStaleMate && !candidateBoard.isRepetition(5) &&
+            candidateBoard.halfMoveCounter < 150 &&
+            (candidateBoard.isRepetition(3) || candidateBoard.halfMoveCounter >= 100)
+    }
     val status = when {
         board.isMated -> if (board.sideToMove == Side.WHITE) "Checkmate — Black wins" else "Checkmate — White wins"
         game.drawClaimed -> "Draw — claimed by player"
@@ -71,6 +81,38 @@ fun ChessGameScreen(onBack: () -> Unit) {
         board.isKingAttacked -> if (board.sideToMove == Side.WHITE) "White is in check" else "Black is in check"
         board.sideToMove == Side.WHITE -> "White to move"
         else -> "Black to move"
+    }
+
+    if (showDrawClaimMoves) {
+        AlertDialog(
+            onDismissRequest = { showDrawClaimMoves = false },
+            containerColor = ChessCard,
+            title = { Text("Claim draw by intended move", color = ChessGold) },
+            text = { Text("Choose the legal move you declare. The move will not be played.", color = ChessText) },
+            confirmButton = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    claimByIntendedMoves.forEach { move ->
+                        val promotion = when (move.promotion) {
+                            Piece.WHITE_QUEEN, Piece.BLACK_QUEEN -> " = Queen"
+                            Piece.WHITE_ROOK, Piece.BLACK_ROOK -> " = Rook"
+                            Piece.WHITE_BISHOP, Piece.BLACK_BISHOP -> " = Bishop"
+                            Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT -> " = Knight"
+                            else -> ""
+                        }
+                        Button(
+                            onClick = {
+                                game = game.copy(drawClaimed = true, selected = null, legalMoves = emptyList())
+                                showDrawClaimMoves = false
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${move.from} → ${move.to}$promotion", color = Color.White)
+                        }
+                    }
+                }
+            }
+        )
     }
 
     if (game.promotionMoves.isNotEmpty()) {
@@ -285,6 +327,17 @@ fun ChessGameScreen(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(10.dp))
+        }
+
+        if (claimByIntendedMoves.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = { showDrawClaimMoves = true },
+                colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Claim Draw by Intended Move", color = Color.White, fontWeight = FontWeight.Bold)
+            }
         }
 
         if (canClaimDraw) {
