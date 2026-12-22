@@ -313,8 +313,8 @@ fun PlayScreen(
         FeaturedGameCard(
             icon = "🌐",
             title = "ONLINE MULTIPLAYER",
-            description = "Challenge players around the world.",
-            badge = "ONLINE"
+            description = "Online multiplayer — planned.",
+            badge = "COMING SOON"
         ) {
             onSelectMode("Online Multiplayer")
         }
