@@ -45,6 +45,7 @@ private data class ChessGameState(
     val moveStack: List<Move> = emptyList(),
     val moveHistory: List<String> = emptyList(),
     val promotionMoves: List<Move> = emptyList(),
+    val drawClaimed: Boolean = false,
     val revision: Int = 0
 )
 
@@ -54,11 +55,19 @@ fun ChessGameScreen(onBack: () -> Unit) {
     var showTestPositions by remember { mutableStateOf(false) }
     val board = game.board
     val legalMoves = board.legalMoves()
-    val isFinished = board.isMated || board.isStaleMate || board.isDraw
+    // FIDE claimable draws must not end the game automatically.
+    val isAutomaticDraw = board.isStaleMate || board.isInsufficientMaterial ||
+        board.isRepetition(5) || board.halfMoveCounter >= 150
+    val isFinished = board.isMated || isAutomaticDraw || game.drawClaimed
+    val canClaimDraw = !isFinished && (board.isRepetition(3) || board.halfMoveCounter >= 100)
     val status = when {
         board.isMated -> if (board.sideToMove == Side.WHITE) "Checkmate — Black wins" else "Checkmate — White wins"
+        game.drawClaimed -> "Draw — claimed by player"
         board.isStaleMate -> "Draw — Stalemate"
-        board.isDraw -> "Draw — game drawn"
+        board.isInsufficientMaterial -> "Draw — insufficient material"
+        board.isRepetition(5) -> "Draw — fivefold repetition"
+        board.halfMoveCounter >= 150 -> "Draw — 75-move rule"
+        canClaimDraw -> "Draw may be claimed"
         board.isKingAttacked -> if (board.sideToMove == Side.WHITE) "White is in check" else "Black is in check"
         board.sideToMove == Side.WHITE -> "White to move"
         else -> "Black to move"
@@ -278,6 +287,17 @@ fun ChessGameScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
 
+        if (canClaimDraw) {
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = { game = game.copy(drawClaimed = true, selected = null, legalMoves = emptyList()) },
+                colors = ButtonDefaults.buttonColors(containerColor = ChessGold),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Claim Draw", color = ChessBackground, fontWeight = FontWeight.Bold)
+            }
+        }
+
         if (isFinished) {
             Spacer(Modifier.height(12.dp))
             Card(
@@ -294,7 +314,11 @@ fun ChessGameScreen(onBack: () -> Unit) {
                     Text(
                         when {
                             board.isMated -> if (board.sideToMove == Side.WHITE) "Black wins!" else "White wins!"
-                            board.isStaleMate -> "The game is a draw."
+                            game.drawClaimed -> "Draw claimed."
+                            board.isStaleMate -> "Draw by stalemate."
+                            board.isInsufficientMaterial -> "Draw by insufficient material."
+                            board.isRepetition(5) -> "Draw by fivefold repetition."
+                            board.halfMoveCounter >= 150 -> "Draw by the 75-move rule."
                             else -> "The game is drawn."
                         },
                         color = ChessText,
