@@ -584,6 +584,7 @@ fun ChessGameScreen(onBack: () -> Unit) {
                             moveStack = remainingStack,
                             moveHistory = game.moveHistory.dropLast(1),
                             promotionMoves = emptyList(),
+                            drawClaimed = false,
                             revision = game.revision + 1
                         )
                     }
