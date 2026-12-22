@@ -173,4 +173,26 @@ class ChessRulesTest {
         assertTrue(board.doMove("a3"))
         assertEquals(0, board.halfMoveCounter)
     }
+
+    @Test
+    fun castlingThroughAttackedSquareIsNotLegal() {
+        val position = Board()
+        position.loadFromFen("k4r2/8/8/8/8/8/8/4K2R w K - 0 1")
+
+        val illegalCastle = position.legalMoves().any {
+            it.from == Square.E1 && it.to == Square.G1
+        }
+        assertFalse(illegalCastle)
+    }
+
+    @Test
+    fun enPassantThatExposesOwnKingIsNotLegal() {
+        val position = Board()
+        position.loadFromFen("k7/8/8/4KPpr/8/8/8/8 w - g6 0 1")
+
+        val illegalEnPassant = position.legalMoves().any {
+            it.from == Square.F5 && it.to == Square.G6
+        }
+        assertFalse(illegalEnPassant)
+    }
 }
