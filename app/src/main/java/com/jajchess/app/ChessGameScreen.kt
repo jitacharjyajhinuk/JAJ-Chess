@@ -126,31 +126,40 @@ fun ChessGameScreen(onBack: () -> Unit) {
             title = { Text("Choose promotion", color = ChessGold) },
             text = { Text("Select the piece for your pawn.", color = ChessText) },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    game.promotionMoves.forEach { move ->
-                        val label = when (move.promotion) {
-                            Piece.WHITE_QUEEN, Piece.BLACK_QUEEN -> "Queen"
-                            Piece.WHITE_ROOK, Piece.BLACK_ROOK -> "Rook"
-                            Piece.WHITE_BISHOP, Piece.BLACK_BISHOP -> "Bishop"
-                            Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT -> "Knight"
-                            else -> "Piece"
-                        }
-                        Button(
-                            onClick = {
-                                board.doMove(move)
-                                game = game.copy(
-                                    board = board,
-                                    lastMove = move,
-                                    moveStack = game.moveStack + move,
-                                    moveHistory = game.moveHistory + "${move.from}–${move.to}=$label",
-                                    promotionMoves = emptyList(),
-                                    revision = game.revision + 1
-                                )
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    game.promotionMoves.chunked(2).forEach { rowMoves ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(label, color = Color.White, fontSize = 11.sp)
+                            rowMoves.forEach { move ->
+                                val label = when (move.promotion) {
+                                    Piece.WHITE_QUEEN, Piece.BLACK_QUEEN -> "Queen"
+                                    Piece.WHITE_ROOK, Piece.BLACK_ROOK -> "Rook"
+                                    Piece.WHITE_BISHOP, Piece.BLACK_BISHOP -> "Bishop"
+                                    Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT -> "Knight"
+                                    else -> "Piece"
+                                }
+                                Button(
+                                    onClick = {
+                                        board.doMove(move)
+                                        game = game.copy(
+                                            board = board,
+                                            lastMove = move,
+                                            moveStack = game.moveStack + move,
+                                            moveHistory = game.moveHistory + "${move.from}–${move.to}=$label",
+                                            promotionMoves = emptyList(),
+                                            revision = game.revision + 1
+                                        )
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = ChessBlue),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(label, color = Color.White, fontSize = 11.sp)
+                                }
+                            }
+                            if (rowMoves.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
